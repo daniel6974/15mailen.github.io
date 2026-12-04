@@ -78,6 +78,62 @@ h2 {
 }
 .button--outline:hover { background: var(--lavender); border-color: var(--violet); }
 
+.music-player {
+  position: fixed;
+  z-index: 10;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+}
+.music-toggle {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 3.5rem;
+  padding: .55rem 1rem .55rem .65rem;
+  border: 1px solid #af88518f;
+  border-radius: 2rem;
+  background: #fffaf1e8;
+  color: var(--violet-dark);
+  box-shadow: 0 .4rem 1.5rem #34243f24;
+  backdrop-filter: blur(.55rem);
+  cursor: pointer;
+  transition: transform .2s, background-color .2s, box-shadow .2s;
+}
+.music-toggle:hover {
+  transform: translateY(-2px);
+  background: #fffaf1;
+  box-shadow: 0 .55rem 1.8rem #34243f30;
+}
+.music-toggle__copy { display: grid; text-align: left; line-height: 1.15; }
+.music-toggle__copy strong { font-size: .82rem; }
+.music-toggle__copy small { margin-top: .2rem; color: var(--muted); font-size: .7rem; }
+.music-toggle__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .14rem;
+  width: 2.35rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--violet);
+}
+.music-toggle__icon span {
+  width: .16rem;
+  height: .4rem;
+  border-radius: 1rem;
+  background: #fff;
+  transform-origin: center;
+}
+.music-toggle[aria-pressed="true"] .music-toggle__icon span {
+  animation: music-wave .85s ease-in-out infinite alternate;
+}
+.music-toggle[aria-pressed="true"] .music-toggle__icon span:nth-child(2) { animation-delay: -.35s; }
+.music-toggle[aria-pressed="true"] .music-toggle__icon span:nth-child(3) { animation-delay: -.6s; }
+@keyframes music-wave {
+  from { transform: scaleY(.75); }
+  to { transform: scaleY(2.7); }
+}
+
 .cover,
 .section,
 footer {
@@ -417,10 +473,13 @@ footer p:last-child { margin-top: .65rem; color: var(--muted); }
   .cover__name { font-size: clamp(4.7rem, 18vw, 6.2rem); }
   .detail { grid-template-columns: 1fr; justify-items: start; }
   .quote .bouquet { opacity: .38; }
+  .music-toggle { padding-right: .65rem; }
+  .music-toggle__copy { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .toast { transition: none; }
+  .button, .toast, .music-toggle { transition: none; }
+  .music-toggle[aria-pressed="true"] .music-toggle__icon span { animation: none; }
   .touch-sparkle { display: none; }
 }

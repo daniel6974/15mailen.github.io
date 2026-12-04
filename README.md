@@ -1,6 +1,6 @@
 # Invitación de 15 años
 
-Invitación interactiva para los 15 de Mailen. Incluye cuenta regresiva, mapa, descarga del evento al calendario y confirmación por WhatsApp. El diseño incluye una textura de papel envejecido, animaciones de texto al desplazarse y destellos táctiles.
+Invitación interactiva para los 15 de Mailen. Incluye una melodía instrumental de fondo con control de reproducción, cuenta regresiva, mapa, descarga del evento al calendario y confirmación por WhatsApp. El diseño incluye una textura de papel envejecido, animaciones de texto al desplazarse y destellos táctiles.
 
 ## Personalización
 
