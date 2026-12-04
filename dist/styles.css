@@ -333,7 +333,7 @@ footer p:last-child { margin-top: .65rem; color: var(--muted); }
 .toast.is-visible { opacity: 1; }
 
 @keyframes text-arrival {
-  from { opacity: .2; transform: translateY(.55rem); }
+  from { opacity: .4; transform: translateY(var(--arrival-offset, .55rem)); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -343,6 +343,7 @@ footer p:last-child { margin-top: .65rem; color: var(--muted); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .text-arrived--from-top { --arrival-offset: -.55rem; }
   .cover :is(.kicker, .cover__occasion, .cover__name, .date-rule, .cover__intro),
   .text-arrived {
     animation: text-arrival .72s cubic-bezier(.22, .7, .28, 1) backwards;

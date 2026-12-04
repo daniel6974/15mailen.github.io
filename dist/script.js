@@ -1,6 +1,6 @@
 // Personalizá la invitación desde este único objeto.
 const EVENT_CONFIG = {
-  name: "Maylen",
+  name: "Mailen",
   age: 15,
   date: "2026-12-26T21:00:00-03:00",
   timeZone: "America/Argentina/La_Rioja",
@@ -132,18 +132,31 @@ function setupTextMotion() {
   if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      if (target.matches(".quote")) {
-        target.classList.add("text-arrived-sparkles");
-      } else {
-        target.classList.add("text-arrived");
+    for (const { target, isIntersecting, intersectionRatio, boundingClientRect, rootBounds } of entries) {
+      const { classList } = target;
+      if (!isIntersecting) {
+        classList.remove("text-arrived", "text-arrived--from-top");
+        continue;
       }
-      observer.unobserve(target);
-    }
-  }, { threshold: 0.2 });
+      if (intersectionRatio < 0.2) continue;
 
-  document.querySelectorAll("main h2, .letter__paper p, .quote, .quote blockquote, footer .signature")
+      if (target.matches(".quote")) {
+        classList.add("text-arrived-sparkles");
+        observer.unobserve(target);
+        continue;
+      }
+
+      if (classList.contains("text-arrived")) continue;
+      const viewportMiddle = rootBounds ? (rootBounds.top + rootBounds.bottom) / 2 : window.innerHeight / 2;
+      const textMiddle = (boundingClientRect.top + boundingClientRect.bottom) / 2;
+      classList.toggle("text-arrived--from-top", textMiddle < viewportMiddle);
+      classList.add("text-arrived");
+    }
+  }, { threshold: [0, 0.2] });
+
+  document.querySelectorAll(
+    "main h2, .detail h3, .detail__copy p, .letter__paper p, .quote, .quote blockquote, .rsvp__intro p, footer p",
+  )
     .forEach((element) => observer.observe(element));
 }
 
