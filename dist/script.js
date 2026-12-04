@@ -160,8 +160,25 @@ function setupTextMotion() {
     .forEach((element) => observer.observe(element));
 }
 
+function setupTouchSparkles() {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" || reducedMotion.matches) return;
+
+    const sparkle = document.createElement("span");
+    sparkle.className = "touch-sparkle";
+    sparkle.setAttribute("aria-hidden", "true");
+    sparkle.style.left = `${event.clientX}px`;
+    sparkle.style.top = `${event.clientY}px`;
+    document.body.append(sparkle);
+    window.setTimeout(() => sparkle.remove(), 700);
+  }, { passive: true });
+}
+
 applyConfig();
 setupCountdown();
 setupTextMotion();
+setupTouchSparkles();
 byId("calendarButton").addEventListener("click", downloadCalendarEvent);
 byId("rsvpForm").addEventListener("submit", sendRsvp);

@@ -332,6 +332,29 @@ footer p:last-child { margin-top: .65rem; color: var(--muted); }
 }
 .toast.is-visible { opacity: 1; }
 
+.touch-sparkle {
+  position: fixed;
+  z-index: 3;
+  width: 2.85rem;
+  aspect-ratio: 1;
+  pointer-events: none;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #ffe6a6c4, #ffdc7738 45%, transparent 70%);
+  animation: touch-sparkle .55s ease-out both;
+}
+.touch-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  background: linear-gradient(135deg, #ab7330, #fff5d1 49%, #c89543);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+@keyframes touch-sparkle {
+  0% { opacity: .85; transform: scale(.35) rotate(-12deg); }
+  28% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(1.45) rotate(12deg); }
+}
+
 @keyframes text-arrival {
   from { opacity: .4; transform: translateY(var(--arrival-offset, .55rem)); }
   to { opacity: 1; transform: translateY(0); }
@@ -382,4 +405,5 @@ footer p:last-child { margin-top: .65rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .toast { transition: none; }
+  .touch-sparkle { display: none; }
 }
