@@ -180,99 +180,34 @@ function setupTouchSparkles() {
 }
 
 function setupBackgroundMusic() {
+  const audio = byId("backgroundMusic");
   const button = byId("musicToggle");
   const action = byId("musicAction");
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) {
-    byId("musicPlayer").hidden = true;
-    return;
-  }
 
-  const melody = [
-    [69, 0], [72, 1], [76, 2], [72, 3],
-    [67, 4], [71, 5], [74, 6], [71, 7],
-    [65, 8], [69, 9], [72, 10], [76, 11],
-    [67, 12], [71, 13], [74, 14], [79, 15],
-  ];
-  const chords = [
-    [57, 60, 64], [55, 59, 62], [53, 57, 60], [55, 59, 62],
-  ];
-  const beat = .72;
-  const loopDuration = melody.length * beat;
-  let context;
-  let masterGain;
-  let loopTimer;
-  let sources = [];
-  let isPlaying = false;
-
-  const frequency = (note) => 440 * (2 ** ((note - 69) / 12));
-
-  function playTone(note, startAt, duration, volume, type = "sine") {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.value = frequency(note);
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(volume, startAt + .08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-    oscillator.connect(gain).connect(masterGain);
-    oscillator.start(startAt);
-    oscillator.stop(startAt + duration + .05);
-    oscillator.addEventListener("ended", () => {
-      sources = sources.filter((source) => source !== oscillator);
-    });
-    sources.push(oscillator);
-  }
-
-  function scheduleLoop() {
-    if (!isPlaying) return;
-    const startsAt = context.currentTime + .08;
-    for (const [note, position] of melody) {
-      playTone(note, startsAt + position * beat, beat * .82, .09);
-    }
-    chords.forEach((chord, index) => {
-      chord.forEach((note) => playTone(note, startsAt + index * beat * 4, beat * 3.75, .018, "triangle"));
-    });
-    loopTimer = window.setTimeout(scheduleLoop, (loopDuration - .12) * 1000);
-  }
-
-  function updateButton(playing) {
+  function updateButton() {
+    const playing = !audio.paused && !audio.ended && !audio.error;
     button.setAttribute("aria-pressed", String(playing));
     button.setAttribute("aria-label", playing ? "Pausar música de fondo" : "Reproducir música de fondo");
     action.textContent = playing ? "Pausar música" : "Reproducir música";
   }
 
-  async function toggleMusic() {
-    if (!context) {
-      context = new AudioContext();
-      masterGain = context.createGain();
-      masterGain.gain.value = .65;
-      masterGain.connect(context.destination);
-    }
+  for (const event of ["play", "pause", "ended", "error"]) {
+    audio.addEventListener(event, updateButton);
+  }
 
-    if (isPlaying) {
-      isPlaying = false;
-      window.clearTimeout(loopTimer);
-      sources.forEach((source) => {
-        try { source.stop(); } catch (_) { /* El tono ya terminó. */ }
-      });
-      sources = [];
-      updateButton(false);
+  button.addEventListener("click", async () => {
+    if (!audio.paused) {
+      audio.pause();
       return;
     }
 
     try {
-      await context.resume();
-      isPlaying = true;
-      updateButton(true);
-      scheduleLoop();
-    } catch (_) {
-      showToast("No pudimos iniciar la música en este navegador.");
+      await audio.play();
+    } catch (error) {
+      if (error.name !== "AbortError") showToast("No pudimos reproducir la música.");
+      updateButton();
     }
-  }
-
-  button.addEventListener("click", toggleMusic);
-  updateButton(false);
+  });
 }
 
 applyConfig();
