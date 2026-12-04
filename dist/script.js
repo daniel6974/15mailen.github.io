@@ -4,8 +4,8 @@ const EVENT_CONFIG = {
   age: 15,
   date: "2026-12-26T21:00:00-03:00",
   timeZone: "America/Argentina/La_Rioja",
-  venue: "Salón La Arboleda",
-  address: "Quincho El Paraiso",
+  venue: "Quincho El Paraiso",
+  address: "",
   mapUrl: "https://maps.app.goo.gl/SspXFj6pALw7UQi17",
   rsvpDeadline: "30 de septiembre",
   whatsapp: "5493804493946",
@@ -39,7 +39,9 @@ function applyConfig() {
   byId("detailDate").textContent = longDate[0].toLocaleUpperCase("es-AR") + longDate.slice(1);
   byId("detailTime").textContent = `${format({ timeStyle: "short", hourCycle: "h23" })} horas`;
   byId("venueName").textContent = venue;
-  byId("venueAddress").textContent = address;
+  const venueAddress = byId("venueAddress");
+  venueAddress.textContent = address;
+  venueAddress.hidden = !address;
   byId("mapLink").href = mapUrl;
   byId("rsvpDeadline").textContent = rsvpDeadline;
 }
@@ -70,6 +72,7 @@ function setupCountdown() {
 
 function downloadCalendarEvent() {
   const end = new Date(start.getTime() + 6 * 60 * 60 * 1000);
+  const location = [EVENT_CONFIG.venue, EVENT_CONFIG.address].filter(Boolean).join(", ");
   const icsDate = (date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const escapeText = (value) =>
     value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[;,]/g, "\\$&");
@@ -83,7 +86,7 @@ function downloadCalendarEvent() {
     `DTSTART:${icsDate(start)}`,
     `DTEND:${icsDate(end)}`,
     `SUMMARY:${escapeText(`Los ${EVENT_CONFIG.age} de ${EVENT_CONFIG.name}`)}`,
-    `LOCATION:${escapeText(`${EVENT_CONFIG.venue}, ${EVENT_CONFIG.address}`)}`,
+    `LOCATION:${escapeText(location)}`,
     "DESCRIPTION:¡Te esperamos para celebrar juntos!",
     "END:VEVENT",
     "END:VCALENDAR",
