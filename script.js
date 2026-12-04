@@ -1,215 +1,153 @@
 // Personalizá la invitación desde este único objeto.
 const EVENT_CONFIG = {
-  name: "Maylen",
+  name: "Mailen",
   age: 15,
   date: "2026-12-26T21:00:00-03:00",
-  shortDate: "26 · 12 · 2026",
-  longDate: "Lunes 26 de diciembre · 21:00 horas",
-  venue: "Salón La Arboleda",
-  address: "Quincho El Paraiso",
+  timeZone: "America/Argentina/La_Rioja",
+  venue: "Quincho El Paraiso",
   mapUrl: "https://maps.app.goo.gl/SspXFj6pALw7UQi17",
   rsvpDeadline: "30 de septiembre",
   whatsapp: "5493804493946",
 };
 
-const $ = (selector) => document.querySelector(selector);
+const byId = (id) => document.getElementById(id);
+const start = new Date(EVENT_CONFIG.date);
 
 function applyConfig() {
-  document.title = `Mis ${EVENT_CONFIG.age} — ${EVENT_CONFIG.name}`;
-  $("#heroAge").textContent = EVENT_CONFIG.age;
-  $("#heroName").textContent = EVENT_CONFIG.name;
-  $("#signature").textContent = EVENT_CONFIG.name;
-  $("#footerName").textContent = EVENT_CONFIG.name;
-  $("#heroDate").textContent = EVENT_CONFIG.shortDate;
-  $("#detailDate").innerHTML = EVENT_CONFIG.longDate.replace(" · ", "<br>");
-  $("#venueName").textContent = EVENT_CONFIG.venue;
-  $("#venueAddress").textContent = EVENT_CONFIG.address;
-  $("#mapLink").href = EVENT_CONFIG.mapUrl;
-  $("#rsvpDeadline").textContent = EVENT_CONFIG.rsvpDeadline;
+  const { name, age, date, timeZone, venue, address, mapUrl, rsvpDeadline } =
+    EVENT_CONFIG;
+  const format = (options) =>
+    new Intl.DateTimeFormat("es-AR", { timeZone, ...options }).format(start);
+  const shortDate = format({
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).replaceAll("/", " · ");
+  const longDate = format({ weekday: "long", day: "numeric", month: "long" });
+
+  document.title = `Mis ${age} — ${name}`;
+  byId("heroAge").textContent = age;
+  for (const id of ["heroName", "signature", "footerName"]) {
+    byId(id).textContent = name;
+  }
+  for (const id of ["heroDate", "footerDate"]) {
+    const dateLabel = byId(id);
+    dateLabel.textContent = shortDate;
+    dateLabel.dateTime = date.slice(0, 10);
+  }
+  byId("detailDate").textContent = longDate[0].toLocaleUpperCase("es-AR") + longDate.slice(1);
+  byId("detailTime").textContent = `${format({ timeStyle: "short", hourCycle: "h23" })} horas`;
+  byId("venueName").textContent = venue;
+  byId("venueAddress").textContent = address;
+  byId("mapLink").href = mapUrl;
+  byId("rsvpDeadline").textContent = rsvpDeadline;
 }
 
-function updateCountdown() {
-  const distance = new Date(EVENT_CONFIG.date).getTime() - Date.now();
-  if (distance <= 0) {
-    $(".timer").hidden = true;
-    $("#countdownDone").hidden = false;
-    return;
+function setupCountdown() {
+  const days = byId("days");
+  const hours = byId("hours");
+  const minutes = byId("minutes");
+  const seconds = byId("seconds");
+  const interval = window.setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  function updateCountdown() {
+    const remaining = Math.ceil((start.getTime() - Date.now()) / 1000);
+    if (remaining <= 0) {
+      window.clearInterval(interval);
+      byId("timer").hidden = true;
+      byId("countdownDone").hidden = false;
+      return;
+    }
+
+    days.textContent = String(Math.floor(remaining / 86400)).padStart(3, "0");
+    hours.textContent = String(Math.floor(remaining / 3600) % 24).padStart(2, "0");
+    minutes.textContent = String(Math.floor(remaining / 60) % 60).padStart(2, "0");
+    seconds.textContent = String(remaining % 60).padStart(2, "0");
   }
-  const day = 86400000;
-  $("#days").textContent = String(Math.floor(distance / day)).padStart(3, "0");
-  $("#hours").textContent = String(
-    Math.floor((distance % day) / 3600000),
-  ).padStart(2, "0");
-  $("#minutes").textContent = String(
-    Math.floor((distance % 3600000) / 60000),
-  ).padStart(2, "0");
-  $("#seconds").textContent = String(
-    Math.floor((distance % 60000) / 1000),
-  ).padStart(2, "0");
 }
 
 function downloadCalendarEvent() {
-  const start = new Date(EVENT_CONFIG.date);
   const end = new Date(start.getTime() + 6 * 60 * 60 * 1000);
-  const format = (date) =>
-    date
-      .toISOString()
-      .replace(/[-:]/g, "")
-      .replace(/\.\d{3}/, "");
+  const icsDate = (date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const escapeText = (value) =>
+    value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/[;,]/g, "\\$&");
   const content = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
+    "PRODID:-//Invitacion Web//Evento//ES",
     "BEGIN:VEVENT",
-    `DTSTART:${format(start)}`,
-    `DTEND:${format(end)}`,
-    `SUMMARY:Los ${EVENT_CONFIG.age} de ${EVENT_CONFIG.name}`,
-    `LOCATION:${EVENT_CONFIG.venue}, ${EVENT_CONFIG.address}`,
+    `UID:${start.getTime()}-mis-${EVENT_CONFIG.age}@invitacionweb`,
+    `DTSTAMP:${icsDate(new Date())}`,
+    `DTSTART:${icsDate(start)}`,
+    `DTEND:${icsDate(end)}`,
+    `SUMMARY:${escapeText(`Los ${EVENT_CONFIG.age} de ${EVENT_CONFIG.name}`)}`,
+    `LOCATION:${escapeText(`${EVENT_CONFIG.venue}, ${EVENT_CONFIG.address}`)}`,
     "DESCRIPTION:¡Te esperamos para celebrar juntos!",
     "END:VEVENT",
     "END:VCALENDAR",
+    "",
   ].join("\r\n");
+
+  const url = URL.createObjectURL(new Blob([content], { type: "text/calendar" }));
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob([content], { type: "text/calendar" }),
-  );
+  link.href = url;
   link.download = `mis-${EVENT_CONFIG.age}-${EVENT_CONFIG.name.toLowerCase()}.ics`;
   link.click();
-  URL.revokeObjectURL(link.href);
-  showToast("Fecha agregada. Revisá tus descargas.");
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Archivo de calendario descargado.");
 }
 
+let toastTimeout;
 function showToast(message) {
-  const toast = $("#toast");
+  const toast = byId("toast");
+  window.clearTimeout(toastTimeout);
   toast.textContent = message;
   toast.classList.add("is-visible");
-  window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+  toastTimeout = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
 }
 
-function setupRsvp() {
-  $("#rsvpForm").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const message = [
-      `¡Hola! Soy ${data.get("guestName")}.`,
-      `Confirmación: ${data.get("attendance")}.`,
-      data.get("song") ? `Canción sugerida: ${data.get("song")}.` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-    const url = `https://wa.me/${EVENT_CONFIG.whatsapp}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank", "noopener");
-    showToast("¡Gracias! Abrimos WhatsApp para completar el envío.");
-  });
+function sendRsvp(event) {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  const name = data.get("guestName").trim();
+  const song = data.get("song").trim();
+  if (!name) {
+    byId("guestName").focus();
+    showToast("Escribí tu nombre para continuar.");
+    return;
+  }
+  const message = [
+    `¡Hola! Soy ${name}.`,
+    `Confirmación: ${data.get("attendance")}.`,
+  ];
+  if (song) message.push(`Canción sugerida: ${song}.`);
+  const url = `https://wa.me/${EVENT_CONFIG.whatsapp}?text=${encodeURIComponent(message.join("\n"))}`;
+  window.open(url, "_blank", "noopener");
+  showToast("Completá el envío en WhatsApp.");
 }
 
-function setupInteractions() {
-  $("#calendarButton").addEventListener("click", downloadCalendarEvent);
+function setupTextMotion() {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const observer = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      }),
-    { threshold: 0.12 },
-  );
-  document
-    .querySelectorAll(".reveal")
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      if (target.matches(".quote")) {
+        target.classList.add("text-arrived-sparkles");
+      } else {
+        target.classList.add("text-arrived");
+      }
+      observer.unobserve(target);
+    }
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll("main h2, .letter__paper p, .quote, .quote blockquote, footer .signature")
     .forEach((element) => observer.observe(element));
-
-  document
-    .querySelectorAll(".details__grid .reveal")
-    .forEach((element, index) => {
-      element.style.setProperty("--reveal-delay", `${index * 120}ms`);
-    });
-
-  window.addEventListener(
-    "scroll",
-    () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      $("#scrollProgress").style.width =
-        `${max ? (window.scrollY / max) * 100 : 0}%`;
-    },
-    { passive: true },
-  );
-}
-
-function setupLightEffects() {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const hero = $(".hero");
-  const halo = document.createElement("span");
-  const sparkles = document.createElement("span");
-  halo.className = "pointer-halo";
-  sparkles.className = "pointer-sparkles";
-  halo.setAttribute("aria-hidden", "true");
-  sparkles.setAttribute("aria-hidden", "true");
-  hero.append(halo, sparkles);
-
-  function placeEffect(effect, event) {
-    const bounds = hero.getBoundingClientRect();
-    effect.style.left = `${event.clientX - bounds.left}px`;
-    effect.style.top = `${event.clientY - bounds.top}px`;
-  }
-
-  let frame = 0;
-  function hideHalo() {
-    cancelAnimationFrame(frame);
-    halo.classList.remove("is-lit");
-  }
-
-  hero.addEventListener(
-    "pointermove",
-    (event) => {
-      if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        placeEffect(halo, event);
-        halo.classList.add("is-lit");
-      });
-    },
-    { passive: true },
-  );
-  hero.addEventListener("pointerleave", hideHalo);
-
-  let burst;
-  hero.addEventListener(
-    "pointerdown",
-    (event) => {
-      if (reducedMotion.matches || event.button !== 0 || !sparkles.animate)
-        return;
-      placeEffect(sparkles, event);
-      burst?.cancel();
-      burst = sparkles.animate(
-        [
-          { opacity: 0.85, transform: "scale(.25) rotate(-15deg)" },
-          { opacity: 0, transform: "scale(1.3) rotate(16deg)" },
-        ],
-        { duration: 850, easing: "ease-out" },
-      );
-    },
-    { passive: true },
-  );
-
-  reducedMotion.addEventListener("change", () => {
-    hideHalo();
-    burst?.cancel();
-  });
 }
 
 applyConfig();
-updateCountdown();
-window.setInterval(updateCountdown, 1000);
-setupRsvp();
-setupInteractions();
-setupLightEffects();
-
-document
-  .querySelectorAll(".hero, main > .section, footer")
-  .forEach((section) => {
-    const garden = document.createElement("div");
-    garden.className = "animated-garden";
-    garden.setAttribute("aria-hidden", "true");
-    section.prepend(garden);
-  });
+setupCountdown();
+setupTextMotion();
+byId("calendarButton").addEventListener("click", downloadCalendarEvent);
+byId("rsvpForm").addEventListener("submit", sendRsvp);

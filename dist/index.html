@@ -1,93 +1,88 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Invitación interactiva a los 15 años de Maylen.">
-  <meta name="theme-color" content="#57306f">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Invitación a los quince años de Maylen.">
+  <meta name="theme-color" content="#f0e2d0">
   <title>Mis 15 — Maylen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=DM+Sans:wght@400..700&amp;family=Playfair+Display:ital,wght@0,400..600;1,400..600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Great+Vibes&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="progress" aria-hidden="true"><span id="scrollProgress"></span></div>
-
-  <header class="hero" id="inicio">
-    <nav class="nav" aria-label="Navegación principal">
-      <div class="nav__links">
-        <a href="#historia">Mi noche</a>
-        <a href="#detalles">Ubicación</a>
-        <a href="#confirmar">Confirmar</a>
-      </div>
-    </nav>
-
-
-    <div class="hero__content reveal">
-      <p class="eyebrow">Una noche para recordar</p>
-      <p class="hero__pretitle">Mis</p>
-      <h1 id="heroAge">15</h1>
-      <p class="hero__name" id="heroName">Maylen</p>
-      <div class="hero__date"><span></span><time id="heroDate">26 · 12 · 2026</time><span></span></div>
-      <p class="hero__intro">Hay momentos en la vida que son especiales por sí solos. Compartirlos con las personas que quiero los vuelve inolvidables.</p>
-      <a class="button button--primary" href="#confirmar">Quiero ser parte</a>
+  <header class="cover" id="inicio">
+    <div class="cover__frame" aria-hidden="true"></div>
+    <div class="bouquet bouquet--top-left" aria-hidden="true"></div>
+    <div class="bouquet bouquet--top-right" aria-hidden="true"></div>
+    <div class="bouquet bouquet--bottom-left" aria-hidden="true"></div>
+    <div class="bouquet bouquet--bottom-right" aria-hidden="true"></div>
+    <div class="cover__content">
+      <span class="flower-mark" aria-hidden="true">✿</span>
+      <p class="kicker">Una noche para recordar</p>
+      <h1>
+        <span class="cover__occasion">Mis <span id="heroAge">15</span></span>
+        <span class="cover__name" id="heroName">Maylen</span>
+      </h1>
+      <div class="date-rule"><time id="heroDate" datetime="2026-12-26">26 · 12 · 2026</time></div>
+      <p class="cover__intro">Hay momentos en la vida que son especiales por sí solos. Compartirlos con las personas que quiero los vuelve inolvidables.</p>
+      <a class="button" href="#historia">Ver invitación</a>
     </div>
-
   </header>
 
   <main>
-    <section class="welcome section" id="historia">
-      <div class="section__inner">
-        <div class="welcome__copy reveal">
-          <p class="eyebrow eyebrow--dark">Con mucha alegría</p>
-          <h2>Te invito a celebrar<br><em>mis quince años</em></h2>
-          <p>Soñé muchas veces con esta noche: las luces, la música, los abrazos y todas esas pequeñas cosas que se transforman en recuerdos.</p>
-          <p>Me haría muy feliz que estés conmigo para celebrar este momento único.</p>
-          <div class="signature" id="signature">Maylen</div>
-        </div>
+    <section class="letter section" id="historia" aria-labelledby="welcomeTitle">
+      <div class="wrap letter__paper">
+        <span class="flower-mark" aria-hidden="true">✿</span>
+        <h2 id="welcomeTitle">Te invito a celebrar <em>mis quince años</em></h2>
+        <p>Soñé muchas veces con esta noche: las luces, la música, los abrazos y todas esas pequeñas cosas que se transforman en recuerdos.</p>
+        <p>Me haría muy feliz que estés conmigo para celebrar este momento único.</p>
+        <p class="signature" id="signature">Maylen</p>
       </div>
     </section>
 
     <section class="countdown section" aria-labelledby="countdownTitle">
-      <div class="countdown__content section__inner reveal">
-        <p class="eyebrow">Falta muy poquito</p>
-        <h2 id="countdownTitle">La cuenta regresiva comenzó</h2>
-        <div class="timer" aria-live="polite">
+      <div class="wrap">
+        <p class="kicker">Falta muy poquito</p>
+        <h2 id="countdownTitle">La cuenta regresiva</h2>
+        <div class="timer" id="timer" role="timer" aria-label="Tiempo hasta la fiesta">
           <div><strong id="days">000</strong><span>Días</span></div>
-          <i></i>
           <div><strong id="hours">00</strong><span>Horas</span></div>
-          <i></i>
           <div><strong id="minutes">00</strong><span>Minutos</span></div>
-          <i></i>
           <div><strong id="seconds">00</strong><span>Segundos</span></div>
         </div>
-        <p class="countdown__done" id="countdownDone" hidden>¡Llegó la gran noche!</p>
+        <p id="countdownDone" hidden>¡Llegó la gran noche!</p>
       </div>
     </section>
 
-    <section class="details section" id="detalles">
-      <div class="section__inner">
-        <div class="section-heading reveal">
-          <p class="eyebrow eyebrow--dark">Guardá la fecha</p>
-          <h2>Todo lo que necesitás saber</h2>
-        </div>
-        <div class="details__grid">
-          <article class="detail-card reveal">
-            <h3>Cuándo</h3>
-            <p id="detailDate">Lunes 26 de diciembre<br>21:00 horas</p>
-            <button class="text-link" id="calendarButton" type="button">Agregar al calendario</button>
+    <section class="details section" id="detalles" aria-labelledby="detailsTitle">
+      <div class="wrap">
+        <p class="kicker">Guardá la fecha</p>
+        <h2 id="detailsTitle">Los detalles de la fiesta</h2>
+        <div class="details__list">
+          <article class="detail">
+            <div class="detail__copy">
+              <h3>Cuándo</h3>
+              <p><span id="detailDate">Sábado, 26 de diciembre</span><br><span id="detailTime">21:00 horas</span></p>
+            </div>
+            <button class="button button--outline" id="calendarButton" type="button">Agregar al calendario</button>
           </article>
-          <article class="detail-card reveal">
-            <h3>Ubicación</h3>
-            <p><strong id="venueName">Salón La Arboleda</strong><br><span id="venueAddress">Av. Los Álamos 1540</span></p>
-            <a class="text-link" id="mapLink" href="https://maps.app.goo.gl/SspXFj6pALw7UQi17" target="_blank" rel="noopener">Ver ubicación en Google Maps</a>
+          <article class="detail">
+            <div class="detail__copy">
+              <h3>Ubicación</h3>
+              <p><strong id="venueName">Salón La Arboleda</strong><br><span id="venueAddress">Quincho El Paraiso</span></p>
+            </div>
+            <a class="button button--outline" id="mapLink" href="https://maps.app.goo.gl/SspXFj6pALw7UQi17" target="_blank" rel="noopener">Ver en Google Maps</a>
           </article>
-          <article class="detail-card reveal">
-            <h3>Código de vestimenta</h3>
-            <p><strong>Elegante sport</strong><br><span class="muted">Reservá el blanco y lila para la quinceañera.</span></p>
-            <details>
-              <summary class="text-link">Ver inspiración</summary>
+          <article class="detail">
+            <div class="detail__copy">
+              <h3>Código de vestimenta</h3>
+              <p><strong>Elegante sport</strong><br>Reservá el blanco y lila para la quinceañera.</p>
+            </div>
+            <details class="detail__disclosure">
+              <summary>Ver inspiración</summary>
               <p>Podés elegir un pantalón de vestir con camisa, un vestido midi o un conjunto arreglado y cómodo.</p>
             </details>
           </article>
@@ -95,26 +90,26 @@
       </div>
     </section>
 
-    <section class="quote section">
-      <div class="quote__inner reveal">
-        <span aria-hidden="true">“</span>
-        <blockquote>Lo mejor de los sueños es ese instante en que se hacen realidad.</blockquote>
-        <p>Y quiero vivirlo con vos</p>
+    <section class="quote section" aria-label="Un mensaje de Maylen">
+      <div class="bouquet bouquet--bottom-left" aria-hidden="true"></div>
+      <div class="bouquet bouquet--top-right" aria-hidden="true"></div>
+      <div class="wrap quote__content">
+        <span class="flower-mark" aria-hidden="true">✿</span>
+        <blockquote>«Lo mejor de los sueños es ese instante en que se hacen realidad».</blockquote>
+        <p class="kicker">Y quiero vivirlo con vos</p>
       </div>
     </section>
 
-    <section class="rsvp section" id="confirmar">
-      <div class="section__inner rsvp__grid">
-        <div class="rsvp__intro reveal">
-          <p class="eyebrow">Confirmá tu asistencia</p>
-          <h2>¿Contamos<br>con vos?</h2>
+    <section class="rsvp section" id="confirmar" aria-labelledby="rsvpTitle">
+      <div class="wrap rsvp__card">
+        <div class="rsvp__intro">
+          <span class="flower-mark" aria-hidden="true">✿</span>
+          <h2 id="rsvpTitle">¿Contamos con vos?</h2>
           <p>Tu presencia es el mejor regalo. Por favor, confirmá antes del <strong id="rsvpDeadline">30 de septiembre</strong>.</p>
-          <div class="rsvp__note"><p>También podés sugerir una canción para que suene esa noche.</p></div>
         </div>
-
-        <form class="rsvp-form reveal" id="rsvpForm">
+        <form class="rsvp-form" id="rsvpForm">
           <label for="guestName">Nombre y apellido</label>
-          <input id="guestName" name="guestName" type="text" autocomplete="name" placeholder="Escribí tu nombre" required>
+          <input id="guestName" name="guestName" autocomplete="name" placeholder="Escribí tu nombre" required>
 
           <fieldset>
             <legend>¿Vas a asistir?</legend>
@@ -124,23 +119,21 @@
             </div>
           </fieldset>
 
-          <label for="song">Canción que no puede faltar <span>(opcional)</span></label>
-          <input id="song" name="song" type="text" placeholder="Artista — Canción">
+          <label for="song">Canción que no puede faltar <span class="optional">(opcional)</span></label>
+          <input id="song" name="song" placeholder="Artista — Canción">
 
-          <button class="button button--light" type="submit">Enviar confirmación</button>
-          <p class="form-help">Al enviar, se abrirá WhatsApp con tu respuesta lista.</p>
+          <button class="button" type="submit">Confirmar por WhatsApp</button>
+          <p class="form-help">WhatsApp se abrirá con tu respuesta lista para enviar.</p>
         </form>
       </div>
     </section>
   </main>
 
   <footer>
-    <p class="footer__name" id="footerName">Maylen</p>
-    <p>26 · 12 · 2026</p>
-    <p class="footer__thanks">Gracias por ser parte de mi historia</p>
+    <p class="signature" id="footerName">Maylen</p>
+    <time id="footerDate" datetime="2026-12-26">26 · 12 · 2026</time>
+    <p>Gracias por ser parte de mi historia</p>
   </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
+  <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
